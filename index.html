@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Калькулятор: živnosť</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; padding: 32px 16px; background: #0b1433; color: #f5f7ff; font: 17px/1.5 system-ui, sans-serif }
+  main { max-width: 440px; margin: 0 auto }
+  h1 { font-size: 28px; line-height: 1.15; margin: 0 0 20px }
+  .result { background: #f7e463; color: #0b1433; border-radius: 18px; padding: 20px; margin-bottom: 24px }
+  .result strong { display: block; font-size: 60px; line-height: 1.1 }
+  label { display: block; margin-bottom: 14px }
+  input[type=number] { display: block; width: 100%; margin-top: 4px; padding: 12px 14px; font: inherit; font-weight: 700; color: inherit; background: #141f49; border: 1px solid #4a5a99; border-radius: 12px }
+  input:focus-visible { outline: 3px solid #f7e463 }
+  .check { display: flex; gap: 12px; align-items: center; min-height: 44px }
+  .check input { width: 24px; height: 24px; accent-color: #f7e463 }
+  small { color: #b7c1e6; font-size: 14px }
+</style>
+</head>
+<body>
+<main>
+  <h1>Калькулятор: živnosť</h1>
+
+  <div class="result" aria-live="polite">
+    Налоги и взносы
+    <strong id="percent"></strong>
+    <span id="total"></span><br>
+    <b id="left"></b>
+  </div>
+
+  <label>Доход в месяц, € <input type="number" id="income" min="0" value="3000"></label>
+  <label>Соцстрах в месяц, € <input type="number" id="social" min="0" value="303"></label>
+  <label>Медстраховка в месяц, € <input type="number" id="health" min="0" value="144"></label>
+  <label class="check"><input type="checkbox" id="deduct" checked> Вычесть взносы из базы налога</label>
+
+  <small>Учебный проект, расчёт приблизительный. Введённые цифры никуда не отправляются.</small>
+</main>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const num = id => Math.max(0, Number($(id).value) || 0);
+  const eur = x => Math.round(x).toLocaleString('ru-RU') + ' €';
+
+  function calc() {
+    const income = num('income') * 12;                           // всё считаем за год
+    const fees = (num('social') + num('health')) * 12;
+    const flat = Math.min(income * 0.6, 20000);                  // паушал 60 %
+    const base = Math.max(0, income - flat - ($('deduct').checked ? fees : 0));
+    const free = base <= 26083 ? 5966.73 : Math.max(0, 14661.11 - base / 3); // необлагаемая часть
+    const tax = Math.max(0, base - free) * 0.15;                 // подоходный налог 15 %
+    const total = fees + tax;
+
+    $('percent').textContent = (income ? total / income * 100 : 0).toFixed(1).replace('.', ',') + ' %';
+    $('total').textContent = eur(total / 12) + ' в месяц, из них налог ' + eur(tax / 12);
+    $('left').textContent = 'Остаётся ' + eur((income - total) / 12) + (income > 100000 ? '. Доход выше 100 000 € в год: ставки другие' : '');
+  }
+
+  document.querySelectorAll('input').forEach(el => el.addEventListener('input', calc));
+  calc();
+</script>
+</body>
+</html>
